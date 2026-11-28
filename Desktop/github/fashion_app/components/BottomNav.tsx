@@ -31,6 +31,15 @@ const MessageIcon = () => (
   </svg>
 );
 
+const DiagnoseIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+    <path d="M15 8h4"/>
+    <path d="M17 6v4"/>
+  </svg>
+);
+
 const ProfileIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -41,7 +50,7 @@ const ProfileIcon = () => (
 const NAV = [
   { href: "/feed", icon: HomeIcon, label: "フィード" },
   { href: "/", icon: CameraIcon, label: "採点" },
-  { href: "/post", icon: PlusIcon, label: "投稿" },
+  { href: "/diagnose", icon: DiagnoseIcon, label: "診断" },
   { href: "/messages", icon: MessageIcon, label: "メッセージ" },
   { href: "/profile", icon: ProfileIcon, label: "プロフィール" },
 ];

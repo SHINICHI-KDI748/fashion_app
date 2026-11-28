@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/post`, lastModified: new Date(), changeFrequency: "daily", priority: 0.7 },
     { url: `${base}/compare`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/trends`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/diagnose`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/auth/login`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
   ];
 }
