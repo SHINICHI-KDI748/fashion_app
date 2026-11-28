@@ -257,7 +257,7 @@ export default function InfluencerPage() {
               </div>
             )}
 
-            {loading && <LoadingState message={`${selected?.name}が採点中...`} />}
+            {loading && <LoadingState image={null} />}
             {error && <p className="text-red-400 text-sm mt-4">{error}</p>}
 
             {analysis && (
@@ -316,7 +316,7 @@ export default function InfluencerPage() {
                     className="w-8 h-8 rounded-full transition-all"
                     style={{
                       background: c,
-                      ring: form.color === c ? `3px solid white` : "none",
+                      boxShadow: form.color === c ? `0 0 0 3px white` : "none",
                       outline: form.color === c ? `3px solid ${c}` : "none",
                       outlineOffset: "2px",
                     }} />
