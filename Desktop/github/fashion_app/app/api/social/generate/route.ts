@@ -59,7 +59,8 @@ export async function POST(req: NextRequest) {
 
     const msg = await client.messages.create({
       model: "claude-opus-5-5",
-      max_tokens: 1024,
+      max_tokens: 1500,
+      system: "You are a JSON-only responder. Always output valid JSON with no markdown, no code blocks, no explanations. Only raw JSON.",
       messages: [
         {
           role: "user",
@@ -68,9 +69,17 @@ export async function POST(req: NextRequest) {
       ],
     });
 
-    const text = msg.content[0].type === "text" ? msg.content[0].text : "";
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error("Invalid JSON response");
+    // Find the text block (may come after a thinking block)
+    const textBlock = msg.content.find((c) => c.type === "text") as { type: "text"; text: string } | undefined;
+    const text = textBlock?.text ?? "";
+    // Strip markdown code blocks if present
+    const stripped = text.replace(/```(?:json)?\s*/gi, "").trim();
+    // Try to find JSON object
+    const jsonMatch = stripped.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      console.error("[social/generate] No JSON found in:", text);
+      throw new Error("Invalid JSON response");
+    }
 
     const result = JSON.parse(jsonMatch[0]);
     return NextResponse.json(result);
