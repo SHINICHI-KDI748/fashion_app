@@ -1,0 +1,62 @@
+{
+  "name": "STYLSCORE - AIファッション採点",
+  "short_name": "STYLSCORE",
+  "description": "写真1枚でコーデ診断。AIがスタイルをスコアリング。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["lifestyle", "fashion", "utilities"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "コーデ採点",
+      "short_name": "採点",
+      "description": "今日のコーデをすぐに採点",
+      "url": "/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "AIスタイリスト相談",
+      "short_name": "相談",
+      "description": "AIスタイリストに相談",
+      "url": "/chat",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "トレンドレポート",
+      "short_name": "トレンド",
+      "description": "今週のトレンドをチェック",
+      "url": "/trends",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "image",
+          "accept": ["image/jpeg", "image/png", "image/webp"]
+        }
+      ]
+    }
+  }
+}
