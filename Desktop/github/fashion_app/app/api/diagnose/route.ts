@@ -3,6 +3,26 @@ import { NextRequest, NextResponse } from "next/server";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
+// IP-based rate limiting: 2 free diagnoses/day, 10 premium
+const diagnoseLimits = new Map<string, number>();
+const FREE_DIAGNOSE_LIMIT = 2;
+const PREMIUM_DIAGNOSE_LIMIT = 10;
+
+function diagnoseKey(ip: string) {
+  return `${ip}:${new Date().toISOString().slice(0, 10)}`;
+}
+
+function checkDiagnoseLimit(ip: string, isPremium: boolean): boolean {
+  const key = diagnoseKey(ip);
+  const count = diagnoseLimits.get(key) ?? 0;
+  return count < (isPremium ? PREMIUM_DIAGNOSE_LIMIT : FREE_DIAGNOSE_LIMIT);
+}
+
+function incrementDiagnoseLimit(ip: string) {
+  const key = diagnoseKey(ip);
+  diagnoseLimits.set(key, (diagnoseLimits.get(key) ?? 0) + 1);
+}
+
 export interface DiagnoseResult {
   skeletonType: "ストレート" | "ウェーブ" | "ナチュラル";
   skeletonDescription: string;
@@ -62,11 +82,21 @@ const SYSTEM = `あなたはプロの骨格診断士・パーソナルカラー�
 
 export async function POST(req: NextRequest) {
   try {
-    const { imageBase64, mimeType = "image/jpeg", mode = "auto" } = await req.json();
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown";
+    const { imageBase64, mimeType = "image/jpeg", mode = "auto", isPremium = false } = await req.json();
 
     if (!imageBase64) {
       return NextResponse.json({ error: "画像が必要です" }, { status: 400 });
     }
+
+    if (!checkDiagnoseLimit(ip, !!isPremium)) {
+      return NextResponse.json(
+        { error: isPremium ? "本日の診断上限(10回)に達しました" : "本日の無料診断枠(2回)を使い切りました。Premiumで無制限に診断できます。", limitReached: true },
+        { status: 429 }
+      );
+    }
+
+    incrementDiagnoseLimit(ip);
 
     const userMessage = mode === "face"
       ? "この写真の顔・フェイスラインを見て、骨格診断・パーソナルカラー・顔タイプを詳しく診断してください。"

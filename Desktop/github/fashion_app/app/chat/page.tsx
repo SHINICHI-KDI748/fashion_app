@@ -18,6 +18,29 @@ const SUGGESTIONS = [
   "韓国系コーデのやり方は？",
 ];
 
+const CHAT_LIMIT_KEY = "stylscore_chat";
+const FREE_CHAT_LIMIT = 5;
+const PREMIUM_CHAT_LIMIT = 50;
+
+function getChatCount(): number {
+  try {
+    const raw = localStorage.getItem(CHAT_LIMIT_KEY);
+    if (!raw) return 0;
+    const { date, count } = JSON.parse(raw) as { date: string; count: number };
+    const today = new Date().toISOString().slice(0, 10);
+    return date === today ? count : 0;
+  } catch { return 0; }
+}
+
+function incrementChatCount(): number {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const next = getChatCount() + 1;
+    localStorage.setItem(CHAT_LIMIT_KEY, JSON.stringify({ date: today, count: next }));
+    return next;
+  } catch { return 0; }
+}
+
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -28,7 +51,12 @@ export default function ChatPage() {
   const { isPremium } = useRateLimit();
   const premium = isPremium();
   const { history: outfitHistory } = useHistory();
-  const freeLimit = 5;
+  const freeLimit = FREE_CHAT_LIMIT;
+
+  useEffect(() => {
+    // Load persisted chat count
+    setChatCount(getChatCount());
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -66,7 +94,7 @@ export default function ChatPage() {
       const data = await res.json();
       if (data.reply) {
         setMessages(prev => [...prev, { role: "assistant", content: data.reply }]);
-        setChatCount(c => c + 1);
+        setChatCount(incrementChatCount());
       }
     } catch {
       setMessages(prev => [...prev, { role: "assistant", content: "通信エラーが発生しました。もう一度試してください。" }]);

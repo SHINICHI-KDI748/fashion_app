@@ -1,26 +1,36 @@
 import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
-import { createClient } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const { plan = "monthly" } = await req.json().catch(() => ({}));
+    const priceId = plan === "yearly"
+      ? process.env.STRIPE_PREMIUM_YEARLY_PRICE_ID!
+      : process.env.STRIPE_PREMIUM_PRICE_ID!;
 
-  const { plan = "monthly" } = await req.json().catch(() => ({}));
-  const priceId = plan === "yearly"
-    ? process.env.STRIPE_PREMIUM_YEARLY_PRICE_ID!
-    : process.env.STRIPE_PREMIUM_PRICE_ID!;
+    if (!priceId) {
+      return NextResponse.json({ error: "決済設定中です。しばらくお待ちください。" }, { status: 503 });
+    }
 
-  const session = await stripe.checkout.sessions.create({
-    mode: "subscription",
-    line_items: [{ price: priceId, quantity: 1 }],
-    success_url: `${process.env.NEXT_PUBLIC_APP_URL}/?upgraded=1`,
-    cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/premium`,
-    client_reference_id: user.id,
-    metadata: { userId: user.id, plan },
-    locale: "ja",
-  });
+    const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://stylscore.vercel.app";
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      line_items: [{ price: priceId, quantity: 1 }],
+      // Stripe collects email at checkout — no login required
+      billing_address_collection: "auto",
+      success_url: `${base}/?upgraded=1&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${base}/premium`,
+      metadata: { plan },
+      locale: "ja",
+      subscription_data: {
+        // 7-day free trial
+        trial_period_days: 7,
+      },
+    });
 
-  return NextResponse.json({ url: session.url });
+    return NextResponse.json({ url: session.url });
+  } catch (e) {
+    console.error("[checkout] error:", e);
+    return NextResponse.json({ error: "決済処理に失敗しました。" }, { status: 500 });
+  }
 }

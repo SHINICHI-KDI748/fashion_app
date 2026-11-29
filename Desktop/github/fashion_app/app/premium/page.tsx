@@ -142,9 +142,12 @@ export default function PremiumPage() {
               className="w-full py-4 rounded-xl font-black text-white text-lg relative overflow-hidden"
               style={{ background: "linear-gradient(135deg,#e879f9,#7c3aed)", opacity: loading ? 0.7 : 1 }}>
               {!loading && <span className="absolute inset-0 bg-white/10 animate-pulse rounded-xl" style={{ animationDuration: "2s" }} />}
-              {loading ? "処理中..." : `💎 今すぐ始める → ¥${price.toLocaleString()}`}
+              {loading ? "処理中..." : "💎 7日間無料トライアル開始 →"}
             </button>
-            <div className="flex items-center justify-center gap-3 mt-2">
+            <p className="text-xs text-center mt-2" style={{ color: "var(--muted)" }}>
+              7日間無料 → その後 ¥{price.toLocaleString()}/{annual ? "年" : "月"} · いつでも解約可
+            </p>
+            <div className="flex items-center justify-center gap-3 mt-1">
               <p className="text-xs text-center" style={{ color: "var(--muted)" }}>
                 🔒 Stripe安全決済　★★★★★ 4.9
               </p>

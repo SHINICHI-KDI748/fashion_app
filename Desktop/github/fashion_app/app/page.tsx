@@ -19,6 +19,7 @@ import { useAchievements } from "@/hooks/useAchievements";
 import type { Achievement } from "@/hooks/useAchievements";
 import { compressImage } from "@/lib/compressImage";
 import type { FashionAnalysis } from "@/types/fashion";
+import HighScoreUpsell from "@/components/HighScoreUpsell";
 
 export default function Home() {
   const [image, setImage] = useState<string | null>(null);
@@ -28,6 +29,7 @@ export default function Home() {
   const [showLimit, setShowLimit] = useState(false);
   const [newAchievements, setNewAchievements] = useState<Achievement[]>([]);
   const [showUpgradedBanner, setShowUpgradedBanner] = useState(false);
+  const [showHighScoreUpsell, setShowHighScoreUpsell] = useState(false);
   const { history, save, remove } = useHistory();
   const { canScore, incrementUsage, remainingToday, isPremium, setPremium } = useRateLimit();
 
@@ -94,6 +96,10 @@ export default function Home() {
         unlocked.forEach(a => track.achievementUnlocked(a.id));
       }
       markChallengeComplete(data.overallScore);
+      // Show upsell for S/A rank scores (non-premium users)
+      if (data.overallScore >= 80 && !isPremium()) {
+        setTimeout(() => setShowHighScoreUpsell(true), 2500);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "エラーが発生しました");
     } finally {
@@ -114,9 +120,29 @@ export default function Home() {
     setLoading(false);
   };
 
+  const handleShare = async () => {
+    if (!analysis) return;
+    const url = typeof window !== "undefined" ? window.location.origin : "";
+    const rank = analysis.overallScore >= 90 ? "S" : analysis.overallScore >= 80 ? "A" : "B";
+    const text = `STYLSCOREで${rank}ランク${analysis.overallScore}点獲得！AIファッション採点無料で試せる👗✨ #STYLSCORE`;
+    if (navigator.share) {
+      await navigator.share({ title: "STYLSCORE", text, url }).catch(() => {});
+    } else {
+      await navigator.clipboard.writeText(`${text}\n${url}`).catch(() => {});
+    }
+  };
+
   return (
     <main className="min-h-dvh" style={{ background: "var(--background)" }}>
       {showLimit && <LimitModal onClose={() => setShowLimit(false)} />}
+      {showHighScoreUpsell && analysis && analysis.overallScore >= 80 && (
+        <HighScoreUpsell
+          score={analysis.overallScore}
+          rank={analysis.overallScore >= 90 ? "S" : "A"}
+          onDismiss={() => setShowHighScoreUpsell(false)}
+          onShare={handleShare}
+        />
+      )}
       {newAchievements.length > 0 && (
         <AchievementToast achievements={newAchievements} onDone={() => setNewAchievements([])} />
       )}

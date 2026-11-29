@@ -1,7 +1,30 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import type { DiagnoseResult } from "@/app/api/diagnose/route";
+import { useRateLimit } from "@/hooks/useRateLimit";
+
+const DIAGNOSE_KEY = "stylscore_diagnose";
+const FREE_DIAGNOSE_LIMIT = 2;
+
+function getDiagnoseCount(): number {
+  try {
+    const raw = localStorage.getItem(DIAGNOSE_KEY);
+    if (!raw) return 0;
+    const { date, count } = JSON.parse(raw) as { date: string; count: number };
+    return date === new Date().toISOString().slice(0, 10) ? count : 0;
+  } catch { return 0; }
+}
+
+function incrementDiagnoseCount(): number {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const next = getDiagnoseCount() + 1;
+    localStorage.setItem(DIAGNOSE_KEY, JSON.stringify({ date: today, count: next }));
+    return next;
+  } catch { return 0; }
+}
 
 // ---- Icons ----------------------------------------------------------------
 
@@ -106,7 +129,14 @@ export default function DiagnosePage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DiagnoseResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [diagnoseCount, setDiagnoseCount] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
+  const { isPremium } = useRateLimit();
+  const premium = isPremium();
+
+  useEffect(() => {
+    setDiagnoseCount(getDiagnoseCount());
+  }, []);
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -127,17 +157,29 @@ export default function DiagnosePage() {
 
   async function diagnose() {
     if (!imageBase64) return;
+    if (!premium && diagnoseCount >= FREE_DIAGNOSE_LIMIT) {
+      setError("本日の無料診断枠(2回)を使い切りました。Premiumで無制限に診断できます。");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/diagnose", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64, mimeType, mode }),
+        body: JSON.stringify({ imageBase64, mimeType, mode, isPremium: premium }),
       });
-      if (!res.ok) throw new Error("診断に失敗しました");
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        if (res.status === 429) {
+          setError(body.error ?? "本日の診断上限に達しました。Premiumで無制限に診断できます。");
+          return;
+        }
+        throw new Error("診断に失敗しました");
+      }
       const data = await res.json();
       setResult(data);
+      setDiagnoseCount(incrementDiagnoseCount());
     } catch (err) {
       setError(String(err));
     } finally {
@@ -352,18 +394,64 @@ export default function DiagnosePage() {
           </div>
         )}
 
-        {/* Error */}
+        {/* Free usage indicator */}
+        {!premium && (
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "10px 14px",
+            background: "rgba(196,168,130,0.06)",
+            border: "1px solid rgba(196,168,130,0.2)",
+            borderRadius: "var(--radius-md)",
+            marginBottom: "12px",
+            fontSize: "12px",
+            fontFamily: "var(--font-sans)",
+          }}>
+            <span style={{ color: "var(--muted)" }}>
+              本日の診断残り: <strong style={{ color: "var(--accent)" }}>{Math.max(0, FREE_DIAGNOSE_LIMIT - diagnoseCount)}回</strong>
+            </span>
+            <Link href="/premium" style={{
+              color: "var(--accent)",
+              fontSize: "11px",
+              textDecoration: "none",
+              letterSpacing: "0.06em",
+            }}>
+              💎 Premium →
+            </Link>
+          </div>
+        )}
+
+        {/* Error / limit reached */}
         {error && (
           <div style={{
-            padding: "12px 16px",
-            background: "rgba(239,68,68,0.08)",
-            border: "1px solid rgba(239,68,68,0.3)",
+            padding: "16px",
+            background: error.includes("上限") || error.includes("使い切") ? "rgba(196,168,130,0.08)" : "rgba(239,68,68,0.08)",
+            border: `1px solid ${error.includes("上限") || error.includes("使い切") ? "rgba(196,168,130,0.3)" : "rgba(239,68,68,0.3)"}`,
             borderRadius: "var(--radius-md)",
-            color: "#ef4444",
-            fontSize: "13px",
-            fontFamily: "var(--font-sans)",
             marginBottom: "16px",
-          }}>{error}</div>
+          }}>
+            <div style={{ fontSize: "13px", fontFamily: "var(--font-sans)", color: error.includes("上限") || error.includes("使い切") ? "var(--accent)" : "#ef4444", marginBottom: "8px" }}>
+              {error}
+            </div>
+            {(error.includes("上限") || error.includes("使い切")) && (
+              <Link href="/premium" style={{
+                display: "block",
+                width: "100%",
+                padding: "10px",
+                background: "var(--accent)",
+                color: "#060606",
+                borderRadius: "var(--radius-sm)",
+                textAlign: "center",
+                textDecoration: "none",
+                fontSize: "13px",
+                fontWeight: 600,
+                fontFamily: "var(--font-sans)",
+              }}>
+                💎 Premiumで無制限診断
+              </Link>
+            )}
+          </div>
         )}
 
         {/* Results */}
