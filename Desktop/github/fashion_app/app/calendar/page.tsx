@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import type { FashionAnalysis } from "@/types/fashion";
 
 interface ScoreEntry {
   id: string;
@@ -10,6 +11,14 @@ interface ScoreEntry {
   rank: string;
   imageData?: string;
   categories?: Record<string, number>;
+}
+
+function toRank(score: number): string {
+  if (score >= 90) return "S";
+  if (score >= 80) return "A";
+  if (score >= 70) return "B";
+  if (score >= 60) return "C";
+  return "D";
 }
 
 function getRankColor(rank: string) {
@@ -27,6 +36,25 @@ function getScoreBg(score: number) {
   return "rgba(107,114,128,0.1)";
 }
 
+function normalizeEntry(raw: Record<string, unknown>): ScoreEntry {
+  // Support both old format {score, rank, imageData} and new {image, analysis}
+  if (typeof raw.score === "number") {
+    return raw as unknown as ScoreEntry;
+  }
+  const analysis = raw.analysis as FashionAnalysis | undefined;
+  const score = analysis?.overallScore ?? 0;
+  const cats: Record<string, number> = {};
+  analysis?.categories?.forEach((c) => { cats[c.name] = c.score; });
+  return {
+    id: raw.id as string,
+    date: raw.date as string,
+    score,
+    rank: toRank(score),
+    imageData: (raw.image as string | undefined) ?? (raw.imageData as string | undefined),
+    categories: cats,
+  };
+}
+
 export default function CalendarPage() {
   const [history, setHistory] = useState<ScoreEntry[]>([]);
   const [viewMonth, setViewMonth] = useState(() => {
@@ -38,7 +66,10 @@ export default function CalendarPage() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem("stylscore_history");
-      if (raw) setHistory(JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, unknown>[];
+        setHistory(parsed.map(normalizeEntry));
+      }
     } catch {}
   }, []);
 

@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRateLimit } from "@/hooks/useRateLimit";
+import { useHistory } from "@/hooks/useHistory";
 
 interface Message {
   role: "user" | "assistant";
@@ -26,6 +27,7 @@ export default function ChatPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const { isPremium } = useRateLimit();
   const premium = isPremium();
+  const { history: outfitHistory } = useHistory();
   const freeLimit = 5;
 
   useEffect(() => {
@@ -42,6 +44,14 @@ export default function ChatPage() {
     setLoading(true);
 
     try {
+      const outfitLog = outfitHistory.slice(0, 10).map((e) => ({
+        date: e.date,
+        score: e.analysis.overallScore,
+        rank: e.analysis.overallScore >= 90 ? "S" : e.analysis.overallScore >= 80 ? "A" : e.analysis.overallScore >= 70 ? "B" : e.analysis.overallScore >= 60 ? "C" : "D",
+        keywords: e.analysis.styleKeywords?.slice(0, 3),
+        strengths: e.analysis.strengths?.slice(0, 1),
+      }));
+
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -49,6 +59,7 @@ export default function ChatPage() {
           message: text,
           isPremium: premium,
           history: messages.slice(-6),
+          outfitLog,
         }),
       });
 

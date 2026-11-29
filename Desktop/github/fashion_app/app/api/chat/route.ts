@@ -25,7 +25,7 @@ function incrementChatLimit(ip: string) {
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown";
-  const { message, isPremium = false, history = [] } = await req.json();
+  const { message, isPremium = false, history = [], outfitLog = [] } = await req.json();
 
   if (!message || typeof message !== "string" || message.length > 500) {
     return NextResponse.json({ error: "Invalid message" }, { status: 400 });
@@ -44,6 +44,12 @@ export async function POST(req: NextRequest) {
       { role: "user" as const, content: message },
     ];
 
+    const outfitContext = outfitLog.length > 0
+      ? `\n\n## ユーザーの過去採点ログ（直近${outfitLog.length}件）\n${outfitLog.map((e: { date: string; score: number; rank: string; keywords?: string[]; strengths?: string[]; improvements?: string[] }) =>
+          `- ${e.date.slice(0,10)} ${e.rank}ランク(${e.score}点)${e.keywords ? ` [${e.keywords.join("・")}]` : ""}${e.strengths ? ` 強み:${e.strengths[0]}` : ""}`
+        ).join("\n")}\nこのデータを参考にパーソナライズしたアドバイスをする。`
+      : "";
+
     const response = await client.messages.create({
       model: "claude-opus-5-5",
       max_tokens: 400,
@@ -55,7 +61,8 @@ export async function POST(req: NextRequest) {
 - 「〜感」「〜め」「〜系」などZ世代らしい語彙を使う
 - 否定的な表現は避け、前向きで建設的なアドバイス
 - 返答は150字以内で簡潔に（箇条書き可）
-- 採点してほしいと言われたらSTYLSCOREのメイン機能（写真採点）を促す`,
+- 採点してほしいと言われたらSTYLSCOREのメイン機能（写真採点）を促す
+- 過去の採点ログがある場合はそれを踏まえたパーソナルなアドバイスをする${outfitContext}`,
       messages,
     });
 

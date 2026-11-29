@@ -102,10 +102,102 @@ function CollectionSection() {
   );
 }
 
+const RANK_COLOR: Record<string, string> = {
+  S: "#f59e0b", A: "#10b981", B: "#3b82f6", C: "#8b5cf6", D: "#6b7280",
+};
+
+function OutfitLogSection() {
+  const { history } = useHistory();
+  if (history.length === 0) return (
+    <div className="rounded-xl p-6 text-center" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}>
+      <div className="text-3xl mb-2">📋</div>
+      <p className="text-sm" style={{ color: "var(--muted)" }}>コーデを採点するとログが記録されます</p>
+    </div>
+  );
+
+  const sorted = [...history].sort((a, b) => b.analysis.overallScore - a.analysis.overallScore);
+  const best = sorted.slice(0, 3);
+  const recent = history.slice(0, 7);
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* ベストコーデ */}
+      <div>
+        <p className="text-xs font-bold mb-2 tracking-wider" style={{ color: "var(--muted)" }}>🏆 ベストコーデ TOP3</p>
+        <div className="grid grid-cols-3 gap-2">
+          {best.map((entry, i) => {
+            const score = entry.analysis.overallScore;
+            const rank = score >= 90 ? "S" : score >= 80 ? "A" : score >= 70 ? "B" : score >= 60 ? "C" : "D";
+            return (
+              <div key={entry.id} className="relative rounded-xl overflow-hidden aspect-[3/4]"
+                style={{ background: "var(--card-bg)", border: `1px solid ${RANK_COLOR[rank]}40` }}>
+                {entry.image
+                  ? <img src={entry.image} alt="" className="w-full h-full object-cover" />
+                  : <div className="w-full h-full flex items-center justify-center text-3xl">👗</div>}
+                <div className="absolute top-1 left-1 w-5 h-5 rounded-full flex items-center justify-center text-xs font-black"
+                  style={{ background: i === 0 ? "#f59e0b" : i === 1 ? "#9ca3af" : "#cd7c2f", color: "#000" }}>
+                  {i + 1}
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 px-1.5 py-1"
+                  style={{ background: "rgba(0,0,0,0.75)" }}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black" style={{ color: RANK_COLOR[rank] }}>{rank}</span>
+                    <span className="text-xs font-black text-white">{score}点</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 直近のログ */}
+      <div>
+        <p className="text-xs font-bold mb-2 tracking-wider" style={{ color: "var(--muted)" }}>📅 最近のコーデ</p>
+        <div className="flex flex-col gap-2">
+          {recent.map((entry) => {
+            const score = entry.analysis.overallScore;
+            const rank = score >= 90 ? "S" : score >= 80 ? "A" : score >= 70 ? "B" : score >= 60 ? "C" : "D";
+            const keywords = entry.analysis.styleKeywords?.slice(0, 2) ?? [];
+            return (
+              <div key={entry.id} className="flex items-center gap-3 rounded-xl p-3"
+                style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}>
+                <div className="w-12 h-14 rounded-lg overflow-hidden shrink-0"
+                  style={{ background: "rgba(255,255,255,0.05)" }}>
+                  {entry.image
+                    ? <img src={entry.image} alt="" className="w-full h-full object-cover" />
+                    : <div className="w-full h-full flex items-center justify-center text-xl">👗</div>}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-sm font-black" style={{ color: RANK_COLOR[rank] }}>{rank}</span>
+                    <span className="text-sm font-bold">{score}点</span>
+                    <span className="text-xs" style={{ color: "var(--muted)" }}>{entry.date.slice(0,10)}</span>
+                  </div>
+                  {keywords.length > 0 && (
+                    <div className="flex gap-1 flex-wrap">
+                      {keywords.map((kw) => (
+                        <span key={kw} className="text-xs px-1.5 py-0.5 rounded-full"
+                          style={{ background: "rgba(232,121,249,0.1)", color: "#e879f9", border: "1px solid rgba(232,121,249,0.2)" }}>
+                          {kw}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function LocalProfile({ getStreak, getUnlocked }: { getStreak: StreakFn; getUnlocked: UnlockedFn }) {
   const streak = getStreak();
   const unlocked = getUnlocked();
-  const [profileTab, setProfileTab] = useState<"stats" | "collection">("stats");
+  const [profileTab, setProfileTab] = useState<"stats" | "log" | "collection">("stats");
   return (
     <main className="min-h-dvh pb-24" style={{ background: "var(--background)" }}>
       <header className="sticky top-0 z-40 flex items-center px-4 py-3"
@@ -144,16 +236,16 @@ function LocalProfile({ getStreak, getUnlocked }: { getStreak: StreakFn; getUnlo
 
         {/* タブ切り替え */}
         <div className="flex rounded-xl overflow-hidden" style={{ border: "1px solid var(--card-border)" }}>
-          {(["stats", "collection"] as const).map((t) => (
+          {(["stats", "log", "collection"] as const).map((t) => (
             <button key={t} onClick={() => setProfileTab(t)}
-              className="flex-1 py-2.5 text-sm font-bold transition-colors"
+              className="flex-1 py-2.5 text-xs font-bold transition-colors"
               style={{ background: profileTab === t ? "linear-gradient(135deg,rgba(232,121,249,0.2),rgba(124,58,237,0.2))" : "var(--card-bg)", color: profileTab === t ? "#e879f9" : "var(--muted)" }}>
-              {t === "stats" ? "📊 スタッツ" : "❤️ コレクション"}
+              {t === "stats" ? "📊 スタッツ" : t === "log" ? "📋 コーデログ" : "❤️ コレクション"}
             </button>
           ))}
         </div>
 
-        {profileTab === "stats" ? <LocalScoreChart /> : <CollectionSection />}
+        {profileTab === "stats" ? <LocalScoreChart /> : profileTab === "log" ? <OutfitLogSection /> : <CollectionSection />}
 
         <Link href="/auth/login" className="block w-full py-4 rounded-xl font-bold text-center text-white"
           style={{ background: "linear-gradient(135deg,#e879f9,#7c3aed)" }}>
