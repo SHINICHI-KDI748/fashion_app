@@ -1,14 +1,15 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest, NextResponse } from 'next/server'
 import { handleAnthropicError } from '@/lib/ai-error'
-import { getScenarioEvaluationPrompt } from '@/lib/ai/scenario-prompts'
-import type { ScenarioType } from '@/lib/types'
+import { getScenarioEvaluationPrompt, getModeEvaluationHint } from '@/lib/ai/scenario-prompts'
+import type { ScenarioType, SpeakingMode } from '@/lib/types'
 
 const client = new Anthropic({ timeout: 25_000 })
 
 export async function POST(req: NextRequest) {
   const { type, corrected, reproduced, topic, mode, material, summary, chunks, scenario_type } = await req.json()
   const scenarioHint = getScenarioEvaluationPrompt(scenario_type as ScenarioType | null)
+  const modeHint = getModeEvaluationHint(mode as SpeakingMode | null)
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json({
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
   if (type === 'reproduce') {
     prompt = `You are an English language coach evaluating a student's reproduction attempt.
 
-Topic: "${topic}" | Mode: ${mode}${scenarioHint}
+Topic: "${topic}" | Mode: ${mode}${modeHint}${scenarioHint}
 
 Original corrected version:
 "${corrected}"

@@ -1,14 +1,15 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest, NextResponse } from 'next/server'
 import { handleAnthropicError } from '@/lib/ai-error'
-import { getScenarioChunksPrompt } from '@/lib/ai/scenario-prompts'
-import type { ScenarioType } from '@/lib/types'
+import { getScenarioChunksPrompt, getModeChunksHint } from '@/lib/ai/scenario-prompts'
+import type { ScenarioType, SpeakingMode } from '@/lib/types'
 
 const client = new Anthropic({ timeout: 25_000 })
 
 export async function POST(req: NextRequest) {
   const { corrected, topic, mode, scenario_type } = await req.json()
   const scenarioHint = getScenarioChunksPrompt(scenario_type as ScenarioType | null)
+  const modeHint = getModeChunksHint(mode as SpeakingMode | null)
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json({
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
           role: 'user',
           content: `You are an English language coach. Extract useful chunks from this corrected student response.
 
-Topic: "${topic}" | Mode: ${mode}${scenarioHint}
+Topic: "${topic}" | Mode: ${mode}${modeHint}${scenarioHint}
 
 Corrected text:
 "${corrected}"
