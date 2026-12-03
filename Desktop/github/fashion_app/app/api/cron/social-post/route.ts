@@ -53,8 +53,8 @@ export async function GET(req: Request) {
     // Step 2: Instagram 投稿（APIキー設定済みの場合のみ実行）
     if (process.env.META_ACCESS_TOKEN && process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID) {
       const igCaption = `${content.instagram.caption}\n\n${content.instagram.hashtags.join(" ")}`;
-      // 実際の画像URLはVercel Blob等に事前アップロードが必要
-      const igImageUrl = `${baseUrl}/og-image.png`; // 暫定: OGP画像を使用
+      const igScore = Math.floor(Math.random() * 15) + 85;
+      const igImageUrl = `${baseUrl}/api/og/daily?theme=${encodeURIComponent(theme)}&score=${igScore}`;
       const igRes = await fetch(`${baseUrl}/api/social/post`, {
         method: "POST",
         headers: {
