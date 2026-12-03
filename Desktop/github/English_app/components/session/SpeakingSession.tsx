@@ -303,6 +303,8 @@ export function SpeakingSession({ session }: Props) {
   const [aiError, setAiError] = useState<SessionError | null>(null)
   const [skipReproEval, setSkipReproEval] = useState(false)
   const [initDone, setInitDone] = useState(false)
+  const [currentRound, setCurrentRound] = useState(1)
+  const [prevRoundsChunks, setPrevRoundsChunks] = useState<string>('')
 
   const steps = getSpeakingSteps(session.topic, session.mode_type as SpeakingMode)
 
@@ -510,6 +512,27 @@ export function SpeakingSession({ session }: Props) {
     router.push(`/session/${session.id}/test`)
   }
 
+  const MAX_ROUNDS = 3
+  const handleStartNextRound = () => {
+    const newChunks = isAI
+      ? (aiData.chunks || []).map((c) => `• ${c.phrase}  —  ${c.usage}`).join('\n')
+      : manualChunks
+    if (newChunks) {
+      setPrevRoundsChunks((prev) =>
+        prev ? `${prev}\n\n[Round ${currentRound}]\n${newChunks}` : `[Round ${currentRound}]\n${newChunks}`
+      )
+    }
+    setCurrentRound((r) => r + 1)
+    setUserText('')
+    setReproduceText('')
+    setReadAloudDone(false)
+    setAiData({})
+    setManualChunks('')
+    setSkipReproEval(false)
+    setAiError(null)
+    setCurrentStep(2)
+  }
+
   const chunksText = isAI
     ? (aiData.chunks || []).map((c) => `${c.phrase}  —  ${c.usage}`).join('\n')
     : manualChunks
@@ -527,6 +550,11 @@ export function SpeakingSession({ session }: Props) {
     <div className="max-w-2xl mx-auto px-4 py-6 flex flex-col gap-6">
       <div className="flex items-center gap-3">
         <ProgressBar current={currentStep} total={SPEAKING_TOTAL_STEPS} labels={SPEAKING_STEP_LABELS} />
+        {currentRound > 1 && (
+          <span className="text-xs shrink-0 px-2 py-0.5 rounded border text-[#fbbf24] border-[#fbbf24]/30 bg-[#fbbf24]/5">
+            R{currentRound}
+          </span>
+        )}
         <span className={`text-xs shrink-0 px-2 py-0.5 rounded border ${isAI
           ? 'text-[#4ade80] border-[#4ade80]/30 bg-[#4ade80]/5'
           : 'text-[#e5e5e5] border-[#444] bg-[#1a1a1a]'}`}>
@@ -548,8 +576,16 @@ export function SpeakingSession({ session }: Props) {
               <p className="text-xs text-[#555] mt-2">Try to use these phrases naturally in your response.</p>
             </Card>
           )}
+          {prevRoundsChunks && (
+            <Card className="p-4 border-[#3a3a1a]">
+              <p className="text-xs text-[#fbbf24] mb-2">Chunks from previous rounds — try to use them</p>
+              <pre className="text-xs text-[#888] leading-relaxed whitespace-pre-wrap font-mono">{prevRoundsChunks}</pre>
+            </Card>
+          )}
           {!isAI && <p className="text-xs text-[#555]">Self-check モード：AIなしでフローを回します。</p>}
-          <Button onClick={() => setCurrentStep(2)} size="lg" className="w-full">Ready — start</Button>
+          <Button onClick={() => setCurrentStep(2)} size="lg" className="w-full">
+            {currentRound > 1 ? `Round ${currentRound} — start` : 'Ready — start'}
+          </Button>
         </div>
       )}
 
@@ -712,7 +748,18 @@ export function SpeakingSession({ session }: Props) {
                 placeholder="気づいたこと・次回のフォーカスなど..." rows={2}
                 className="w-full bg-[#1a1a1a] border border-[#2a2a2a] rounded-md px-3 py-2.5 text-sm text-[#e5e5e5] placeholder:text-[#444] focus:outline-none focus:border-[#4ade80]/50 resize-none" />
             </div>
-            <Button onClick={handleGoToTest} size="lg" className="w-full">Mini test →</Button>
+            <div className="flex flex-col gap-2">
+              {currentRound < MAX_ROUNDS && (
+                <Button
+                  onClick={handleStartNextRound}
+                  size="lg"
+                  className="w-full !bg-[#1a1a1a] !border-[#fbbf24]/30 !text-[#fbbf24] hover:!border-[#fbbf24]/60"
+                >
+                  Round {currentRound + 1} — try again with these chunks
+                </Button>
+              )}
+              <Button onClick={handleGoToTest} size="lg" className="w-full">Mini test →</Button>
+            </div>
           </div>
         ) : (
           <SelfEvalStep reproduceText={reproduceText} originalText={userText}
