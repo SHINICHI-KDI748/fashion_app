@@ -19,7 +19,7 @@ interface Props {
 interface AiData {
   corrected?: string
   diff_notes?: string
-  chunks?: Array<{ phrase: string; usage: string }>
+  chunks?: Array<{ phrase: string; usage: string; cefr?: string }>
   reproduce_feedback?: string
   reproduce_score?: number
   weak_points?: string[]
@@ -648,7 +648,20 @@ export function SpeakingSession({ session }: Props) {
             <div className="flex flex-col gap-2">
               {aiData.chunks.map((chunk, i) => (
                 <Card key={i} className="p-4">
-                  <p className="text-sm text-[#e5e5e5] font-mono mb-1">{chunk.phrase}</p>
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <p className="text-sm text-[#e5e5e5] font-mono">{chunk.phrase}</p>
+                    {chunk.cefr && (
+                      <span className={`text-xs px-1.5 py-0.5 rounded border shrink-0 font-mono ${
+                        chunk.cefr === 'A1' || chunk.cefr === 'A2'
+                          ? 'text-[#60a5fa] border-[#60a5fa]/30 bg-[#60a5fa]/5'
+                          : chunk.cefr === 'B1' || chunk.cefr === 'B2'
+                          ? 'text-[#4ade80] border-[#4ade80]/30 bg-[#4ade80]/5'
+                          : 'text-[#c084fc] border-[#c084fc]/30 bg-[#c084fc]/5'
+                      }`}>
+                        {chunk.cefr}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-[#666]">{chunk.usage}</p>
                 </Card>
               ))}
