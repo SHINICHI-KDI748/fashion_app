@@ -1,0 +1,1070 @@
+<title>Maeda Shinichi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="前田伸一 — AI × Product Engineer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+/* ════════════════════════════════════════════════════
+   DESIGN TOKENS
+   Light-first · Linear/Vercel/Resend aesthetic
+   Layout: 220px fixed sidebar + scrollable main
+════════════════════════════════════════════════════ */
+:root {
+  --bg:       #FAFAFA;
+  --sidebar:  #F2F2F2;
+  --surface:  #FFFFFF;
+  --border:   #E5E5E5;
+  --fg:       #111111;
+  --fg2:      #6B6B6B;
+  --fg3:      #9B9B9B;
+  --hover:    #F5F5F5;
+  --accent:   #5E6AD2;    /* Linear indigo */
+  --accent-bg:#EEF0FB;
+  color-scheme: light;
+
+  --f:  'Inter', system-ui, -apple-system, sans-serif;
+
+  /* 3-level font scale only */
+  --fz-xs:  12px;
+  --fz-sm:  14px;
+  --fz-3xl: 30px;
+
+  --sb-w: 220px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:       #111111;
+    --sidebar:  #161616;
+    --surface:  #1A1A1A;
+    --border:   #262626;
+    --fg:       #FAFAFA;
+    --fg2:      #888888;
+    --fg3:      #555555;
+    --hover:    #1E1E1E;
+    --accent:   #818CF8;
+    --accent-bg:rgba(129,140,248,.1);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:       #111111;
+  --sidebar:  #161616;
+  --surface:  #1A1A1A;
+  --border:   #262626;
+  --fg:       #FAFAFA;
+  --fg2:      #888888;
+  --fg3:      #555555;
+  --hover:    #1E1E1E;
+  --accent:   #818CF8;
+  --accent-bg:rgba(129,140,248,.1);
+  color-scheme: dark;
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0 }
+html { scroll-behavior:smooth }
+body {
+  font-family: var(--f);
+  font-size: var(--fz-sm);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── Layout ── */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ── */
+.sb {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--sb-w);
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  overflow: hidden auto;
+  padding-top: env(safe-area-inset-top, 0px);
+  transition: transform .22s cubic-bezier(.4,0,.2,1);
+}
+
+/* Sidebar top */
+.sb-logo-area {
+  padding: 14px 12px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.sb-logo {
+  display: flex; align-items: center; gap: 8px;
+  text-decoration: none;
+}
+.sb-logo-mark {
+  width: 24px; height: 24px; border-radius: 6px;
+  background: var(--fg);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bg);
+  font-weight: 800; font-size: 11px;
+  letter-spacing: -.01em;
+  flex-shrink: 0;
+}
+.sb-logo-name {
+  font-size: var(--fz-sm); font-weight: 600;
+  color: var(--fg); letter-spacing: -.01em;
+}
+
+/* Sidebar close (mobile) */
+#sb-close {
+  display: none;
+  background: none; border: none;
+  color: var(--fg2); font-size: 18px;
+  cursor: pointer; padding: 2px;
+  line-height: 1;
+}
+
+/* Sidebar nav content */
+.sb-nav { flex: 1; padding: 8px 0; overflow-y: auto }
+
+.sb-group {
+  padding: 0 8px;
+  margin-bottom: 2px;
+}
+.sb-group + .sb-group { margin-top: 10px }
+
+.sb-label {
+  font-size: var(--fz-xs);
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--fg3);
+  padding: 4px 8px 4px;
+  display: block;
+  user-select: none;
+}
+
+.sb-item {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: var(--fz-sm); font-weight: 400;
+  color: var(--fg2);
+  text-decoration: none;
+  cursor: pointer;
+  border: none; background: none;
+  font-family: var(--f);
+  width: 100%; text-align: left;
+  line-height: 1.4;
+  transition: background .1s, color .1s;
+  user-select: none;
+}
+.sb-item:hover { background: var(--hover); color: var(--fg) }
+.sb-item.active { background: var(--hover); color: var(--fg); font-weight: 500 }
+.sb-item svg { width: 14px; height: 14px; flex-shrink: 0; opacity: .6 }
+.sb-item.active svg { opacity: 1 }
+
+.sb-proj-num {
+  font-size: var(--fz-xs);
+  color: var(--fg3);
+  font-variant-numeric: tabular-nums;
+  width: 14px; flex-shrink: 0;
+}
+
+/* Sidebar divider */
+.sb-divider {
+  height: 1px; background: var(--border);
+  margin: 6px 12px;
+}
+
+/* Sidebar bottom */
+.sb-bottom {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+}
+.sb-year {
+  font-size: var(--fz-xs);
+  color: var(--fg3);
+}
+#theme-btn {
+  width: 28px; height: 28px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background .1s, color .1s;
+}
+#theme-btn:hover { background: var(--hover); color: var(--fg) }
+#theme-btn svg { width: 13px; height: 13px }
+
+/* ── Mobile top bar ── */
+.mobile-bar {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 48px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  z-index: 90;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.mobile-bar .sb-logo { gap: 6px }
+#menu-btn {
+  background: none; border: 1px solid var(--border);
+  border-radius: 5px;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--fg2);
+}
+#menu-btn svg { width: 14px; height: 14px }
+
+/* Mobile overlay */
+#sb-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 99;
+}
+
+/* ── Main ── */
+main {
+  flex: 1;
+  margin-left: var(--sb-w);
+  min-height: 100vh;
+}
+
+/* ── Sections ── */
+/* py-16 = 64px per constraint */
+.sec {
+  padding: 64px max(40px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--border);
+  max-width: 900px;
+}
+.sec:last-of-type { border-bottom: none }
+
+/* Section heading area: extra-wide spacing */
+.sec-head {
+  margin-bottom: 48px; /* wide around title */
+}
+.sec-label {
+  font-size: var(--fz-xs);
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--fg3);
+  display: block;
+  margin-bottom: 10px;
+}
+.sec-title {
+  font-size: clamp(24px, 3.5vw, var(--fz-3xl));
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+  color: var(--fg);
+}
+
+/* ── Hero ── */
+#hero {
+  padding-top: 96px; /* extra top padding for hero */
+  padding-bottom: 80px;
+  border-bottom: 1px solid var(--border);
+  max-width: 900px;
+  padding-left: max(40px, env(safe-area-inset-left, 0px));
+  padding-right: max(40px, env(safe-area-inset-right, 0px));
+}
+.hero-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: var(--fz-xs); font-weight: 500;
+  color: var(--fg3);
+  margin-bottom: 36px; /* wide spacing above name */
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #22C55E; /* green "online" dot */
+  flex-shrink: 0;
+}
+.hero-name {
+  font-size: clamp(44px, 7vw, 80px);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: .95;
+  color: var(--fg);
+  margin-bottom: 24px; /* tight after name, wide before */
+  opacity: 0; transform: translateY(16px);
+}
+.hero-name-ja {
+  font-size: var(--fz-xs);
+  letter-spacing: .2em;
+  color: var(--fg3);
+  font-weight: 400;
+  margin-bottom: 36px; /* wide separation */
+  display: block;
+  opacity: 0;
+}
+.hero-role {
+  font-size: var(--fz-sm);
+  color: var(--fg2);
+  margin-bottom: 10px; /* narrow between role lines */
+  opacity: 0;
+}
+.hero-desc {
+  font-size: var(--fz-sm);
+  color: var(--fg2);
+  line-height: 1.75;
+  max-width: 400px;
+  margin-bottom: 36px; /* wide before CTA */
+  opacity: 0;
+}
+.cta {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: var(--fz-sm); font-weight: 500;
+  background: var(--fg); color: var(--bg);
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--fg);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.cta:hover { opacity: .82 }
+.cta-ghost {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: var(--fz-sm); font-weight: 500;
+  background: none; color: var(--fg2);
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  text-decoration: none;
+  opacity: 0;
+  transition: background .1s, color .1s;
+}
+.cta-ghost:hover { background: var(--hover); color: var(--fg) }
+.hero-ctas { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+
+/* ── Works: project list ── */
+.proj-list {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+/* space-y-2 equivalent: 1px dividers between rows */
+.proj-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  transition: background .1s;
+  text-align: left;
+  font-family: var(--f);
+  font-size: var(--fz-sm);
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+  display: grid; /* ensure grid on <a> */
+}
+.proj-row:last-child { border-bottom: none }
+.proj-row:hover { background: var(--hover) }
+.proj-ic {
+  font-size: 18px;
+  line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.proj-info { min-width: 0 }
+.proj-name {
+  font-weight: 600; font-size: var(--fz-sm);
+  letter-spacing: -.02em;
+  color: var(--fg);
+  margin-bottom: 2px; /* space-y-2 */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.proj-sub {
+  font-size: var(--fz-xs); color: var(--fg3);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.proj-tag {
+  font-size: var(--fz-xs); font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-bg);
+  padding: 1px 6px; border-radius: 4px;
+}
+.proj-meta {
+  display: flex; flex-direction: column;
+  align-items: flex-end; gap: 4px;
+  flex-shrink: 0;
+}
+.proj-year {
+  font-size: var(--fz-xs);
+  color: var(--fg3);
+  font-variant-numeric: tabular-nums;
+}
+.proj-status {
+  font-size: var(--fz-xs); font-weight: 500;
+  display: flex; align-items: center; gap: 4px;
+}
+.proj-status::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--fg3);
+  flex-shrink: 0;
+}
+.proj-status.done::before { background: #22C55E }
+.proj-status.wip::before  { background: #F59E0B }
+.proj-status.mvp::before  { background: var(--accent) }
+.proj-arrow { color: var(--fg3); margin-left: 8px; font-size: 14px }
+
+/* Works section header columns */
+.works-header {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 0 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--sidebar);
+  font-size: var(--fz-xs);
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--fg3);
+  border-radius: 7px 7px 0 0;
+}
+
+/* ── About ── */
+.about-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+@media(max-width: 640px) { .about-cols { grid-template-columns: 1fr } }
+
+.about-text p {
+  font-size: var(--fz-sm);
+  color: var(--fg2);
+  line-height: 1.8;
+  margin-bottom: 10px; /* narrow between paragraphs */
+}
+.about-text p:last-child { margin-bottom: 0 }
+.about-text strong { color: var(--fg); font-weight: 600 }
+
+/* Stack list — space-y-2 */
+.stack-list { display: flex; flex-direction: column }
+.stack-row {
+  display: flex; align-items: center;
+  padding: 7px 10px;
+  border-radius: 5px;
+  gap: 10px;
+  margin-bottom: 2px; /* space-y-2 */
+  transition: background .1s;
+}
+.stack-row:hover { background: var(--hover) }
+.stack-ic { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0 }
+.stack-name { font-size: var(--fz-sm); font-weight: 500; color: var(--fg) }
+.stack-role { font-size: var(--fz-xs); color: var(--fg3); margin-left: auto }
+
+/* ── Contact ── */
+#contact .sec-head { margin-bottom: 32px }
+.contact-grid {
+  display: flex; flex-direction: column; gap: 2px; /* space-y-2 */
+  border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+.contact-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  transition: background .1s;
+  font-size: var(--fz-sm);
+  text-decoration: none;
+  color: var(--fg);
+}
+.contact-row:last-child { border-bottom: none }
+.contact-row:hover { background: var(--hover) }
+.contact-row-ic { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0 }
+.contact-row-ic svg { width: 14px; height: 14px; color: var(--fg2) }
+.contact-row-label { font-weight: 500; color: var(--fg) }
+.contact-row-val { font-size: var(--fz-xs); color: var(--fg3); margin-top: 1px }
+.contact-row-arr { margin-left: auto; color: var(--fg3); font-size: 14px }
+
+/* ── Footer ── */
+footer {
+  padding: 24px max(40px, env(safe-area-inset-left, 0px));
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px;
+  max-width: 900px;
+}
+footer span { font-size: var(--fz-xs); color: var(--fg3) }
+
+/* ── Modal ── */
+#modal {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+#modal[hidden] { display: none }
+#modal-bg {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,.5);
+  backdrop-filter: blur(4px);
+}
+.mpanel {
+  position: relative; z-index: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  width: 100%; max-width: 640px;
+  max-height: 85vh; overflow-y: auto;
+  padding: 28px; /* p-6 ~ 24px */
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  transform: translateY(100%);
+  transition: transform .3s cubic-bezier(.16,1,.3,1);
+}
+#modal:not([hidden]) .mpanel { transform: translateY(0) }
+
+.m-close {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--hover); border: 1px solid var(--border);
+  color: var(--fg2); width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 15px; line-height: 1;
+  transition: background .1s;
+}
+.m-close:hover { background: var(--border) }
+
+.m-badge {
+  font-size: var(--fz-xs); font-weight: 600;
+  letter-spacing: .07em; text-transform: uppercase;
+  color: var(--accent); background: var(--accent-bg);
+  padding: 2px 8px; border-radius: 4px;
+  display: inline-block; margin-bottom: 14px;
+}
+.m-title {
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 800; letter-spacing: -.04em;
+  margin-bottom: 4px;
+}
+.m-tagline { font-size: var(--fz-sm); color: var(--fg2); margin-bottom: 20px }
+.m-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px }
+.m-tag {
+  font-size: var(--fz-xs); font-weight: 500;
+  padding: 3px 8px; border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--fg2); background: var(--hover);
+}
+.m-desc {
+  font-size: var(--fz-sm); color: var(--fg2); line-height: 1.8;
+  margin-bottom: 24px;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+}
+.m-feat-label {
+  font-size: var(--fz-xs); font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--fg3); margin-bottom: 10px; display: block;
+}
+.m-feats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 2px 20px;
+  margin-bottom: 24px;
+}
+.m-feat {
+  font-size: var(--fz-xs); color: var(--fg2);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 7px;
+}
+.m-feat::before { content: '→'; color: var(--accent); font-size: 10px; flex-shrink: 0 }
+.m-status-row {
+  padding: 10px 12px;
+  background: var(--hover); border-radius: 6px;
+  font-size: var(--fz-xs); color: var(--fg2);
+  display: flex; align-items: center; gap: 8px;
+}
+.m-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0 }
+
+/* ── Reveal ── */
+.rv { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease }
+.rv.in { opacity: 1; transform: translateY(0) }
+.rv[data-d="1"] { transition-delay: .08s }
+.rv[data-d="2"] { transition-delay: .16s }
+
+/* ── Mobile ── */
+@media(max-width: 768px) {
+  .sb {
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+  .sb.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 20px rgba(0,0,0,.12);
+  }
+  #sb-close { display: block }
+  #sb-overlay.on { display: block }
+  .mobile-bar { display: flex }
+  main { margin-left: 0; padding-top: 48px }
+  #hero { padding-top: 56px }
+  .sec { padding: 48px 20px }
+  #hero { padding-left: 20px; padding-right: 20px }
+  footer { padding: 20px }
+}
+@media(max-width: 500px) {
+  .about-cols { grid-template-columns: 1fr }
+  .proj-row { grid-template-columns: 28px 1fr }
+  .proj-meta { display: none }
+  .works-header .wh-meta { display: none }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+
+<!-- Sidebar -->
+<aside class="sb" id="sb">
+  <div class="sb-logo-area">
+    <a href="#hero" class="sb-logo sb-item" style="padding:0;background:none;width:auto">
+      <div class="sb-logo-mark">SM</div>
+      <span class="sb-logo-name">前田 伸一</span>
+    </a>
+    <button id="sb-close" aria-label="閉じる">×</button>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-group">
+      <span class="sb-label">Navigate</span>
+      <a href="#hero" class="sb-item" data-section="hero">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 5.5L7 1l6 4.5V13H9.5v-3.5h-5V13H1V5.5z"/></svg>
+        Home
+      </a>
+      <a href="#works" class="sb-item" data-section="works">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="12" height="9" rx="1.5"/><path d="M5 3V2m4 1V2"/></svg>
+        Works
+      </a>
+      <a href="#about" class="sb-item" data-section="about">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="4.5" r="2.5"/><path d="M1.5 12.5c0-3.038 2.462-5.5 5.5-5.5s5.5 2.462 5.5 5.5"/></svg>
+        About
+      </a>
+      <a href="#contact" class="sb-item" data-section="contact">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2.5" width="12" height="9" rx="1.5"/><path d="M1 5l6 4 6-4"/></svg>
+        Contact
+      </a>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div class="sb-group">
+      <span class="sb-label">Projects</span>
+      <button class="sb-item" data-proj="stylscore">
+        <span class="sb-proj-num">01</span>
+        STYLSCORE
+      </button>
+      <button class="sb-item" data-proj="slide-ai">
+        <span class="sb-proj-num">02</span>
+        スライドAI
+      </button>
+      <button class="sb-item" data-proj="factory">
+        <span class="sb-proj-num">03</span>
+        Factory Portal
+      </button>
+      <button class="sb-item" data-proj="golfup">
+        <span class="sb-proj-num">04</span>
+        GolfUp
+      </button>
+      <button class="sb-item" data-proj="english-app">
+        <span class="sb-proj-num">05</span>
+        SLA Trainer
+      </button>
+    </div>
+  </nav>
+
+  <div class="sb-bottom">
+    <span class="sb-year">2026</span>
+    <button id="theme-btn" title="テーマ切り替え" aria-label="テーマ切り替え">
+      <svg id="ic-sun" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="2.5"/><path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M3.05 3.05l1.06 1.06M9.89 9.89l1.06 1.06M10.95 3.05l-1.06 1.06M4.11 9.89l-1.06 1.06" stroke-linecap="round"/></svg>
+      <svg id="ic-moon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 9A5 5 0 014 2a5 5 0 108 7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</aside>
+
+<!-- Mobile top bar -->
+<div class="mobile-bar">
+  <a href="#hero" class="sb-logo" style="text-decoration:none;display:flex;align-items:center;gap:8px">
+    <div class="sb-logo-mark">SM</div>
+    <span class="sb-logo-name">前田 伸一</span>
+  </a>
+  <button id="menu-btn" aria-label="メニュー">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h12M1 7h12M1 11h12"/></svg>
+  </button>
+</div>
+
+<!-- Sidebar overlay (mobile) -->
+<div id="sb-overlay"></div>
+
+<!-- Main content -->
+<main>
+  <!-- ── Hero ── -->
+  <section id="hero">
+    <div class="hero-status">
+      <span class="status-dot"></span>
+      Available for projects
+    </div>
+
+    <h1 class="hero-name" id="hn">Maeda<br>Shinichi</h1>
+    <span class="hero-name-ja" id="hnj">前田 伸一</span>
+
+    <p class="hero-role" id="hr1">AI × Product Engineer</p>
+
+    <p class="hero-desc" id="hd">
+      AIと実装力でプロダクトをゼロから。ファッション×AI、業務自動化、工場DXを開発中。
+    </p>
+
+    <div class="hero-ctas" id="hc">
+      <a href="#works" class="cta">View Works</a>
+      <a href="#contact" class="cta-ghost">Contact →</a>
+    </div>
+  </section>
+
+  <!-- ── Works ── -->
+  <section id="works" class="sec">
+    <div class="sec-head">
+      <span class="sec-label rv">Selected Works</span>
+      <h2 class="sec-title rv" data-d="1">Projects</h2>
+    </div>
+
+    <div class="proj-list rv" data-d="2" id="proj-list">
+      <div class="works-header">
+        <div></div>
+        <div>Project</div>
+        <div class="wh-meta" style="display:flex;gap:40px;text-align:right">
+          <span>Status</span>
+          <span>Year</span>
+        </div>
+      </div>
+      <!-- Rows rendered by JS -->
+    </div>
+  </section>
+
+  <!-- ── About ── -->
+  <section id="about" class="sec">
+    <div class="sec-head">
+      <span class="sec-label rv">About</span>
+      <h2 class="sec-title rv" data-d="1">About me</h2>
+    </div>
+    <div class="about-cols">
+      <div class="about-text rv" data-d="1">
+        <p><strong>AIを実装できるプロダクトエンジニア</strong>として、ゼロからプロダクトを設計・開発することを得意としています。</p>
+        <p>ファッション×AIのPWAアプリや、業務自動化ツール、中小工場向けDXポータルなど、ドメインを越えてプロダクトを作り続けています。</p>
+        <p>Claude AIを活用したアプリ開発、Next.js / FastAPIを使ったフルスタック実装、SaaSのマネタイズ設計まで幅広く対応します。</p>
+      </div>
+      <div class="rv" data-d="2">
+        <span class="sec-label" style="margin-bottom:12px;display:block">Tech Stack</span>
+        <div class="stack-list" id="stack-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Contact ── -->
+  <section id="contact" class="sec">
+    <div class="sec-head">
+      <span class="sec-label rv">Contact</span>
+      <h2 class="sec-title rv" data-d="1">Get in Touch</h2>
+      <p class="rv" data-d="2" style="font-size:var(--fz-sm);color:var(--fg2);margin-top:10px">プロジェクトのご相談・お仕事のご依頼はお気軽にどうぞ。</p>
+    </div>
+    <div class="contact-grid rv" data-d="2">
+      <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="contact-row">
+        <div class="contact-row-ic">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0112 6.84c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg>
+        </div>
+        <div>
+          <div class="contact-row-label">GitHub</div>
+          <div class="contact-row-val">github.com/[your-username]</div>
+        </div>
+        <span class="contact-row-arr">↗</span>
+      </a>
+      <div class="contact-row" style="cursor:default">
+        <div class="contact-row-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7L12 13 2 7"/></svg>
+        </div>
+        <div>
+          <div class="contact-row-label">Email</div>
+          <div class="contact-row-val">[メールアドレスを追加]</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Maeda Shinichi</span>
+    <span>Built with Claude Code</span>
+  </footer>
+</main>
+
+<!-- Modal -->
+<div id="modal" hidden>
+  <div id="modal-bg"></div>
+  <div class="mpanel">
+    <button class="m-close" id="m-close">×</button>
+    <div id="m-content"></div>
+  </div>
+</div>
+
+<script>
+/* ── Data ──────────────────────────────────── */
+const projects = [
+  {
+    id:'stylscore', num:'01', ic:'👗',
+    name:'STYLSCORE', tagline:'AIファッション採点PWA',
+    cat:'AI × Fashion', year:'2026',
+    url:'https://github.com/maedashinichi/fashion_app', /* ← デプロイURLに変更 */
+    tags:['Next.js 15','Claude AI Vision','Supabase','Stripe','TypeScript','PWA'],
+    desc:'AIがコーデを5軸で採点するPWAアプリ。写真を撮るだけでスタイル・色彩・トレンド・TPO・個性の5軸を詳細分析し、スコアと改善アドバイスを提供。ストリーク・実績システムとPremium会員制（¥980/月）を搭載したマネタイズ設計。',
+    feats:['5軸スコア + SVGレーダーチャート','シェア画像自動生成 (1080×1920)','デイリーレート制限 (無料3回/日)','Stripe Premium ¥980/月','ストリーク・実績システム','インフルエンサーモード','Supabaseリーダーボード','PWA オフライン対応'],
+    status:'開発中', statusType:'wip'
+  },
+  {
+    id:'slide-ai', num:'02', ic:'📊',
+    name:'スライドAI', tagline:'PowerPoint 自動生成システム',
+    cat:'Business Automation', year:'2026',
+    url:'https://github.com/maedashinichi/slide-ai', /* ← GitHubのURLに変更 */
+    tags:['TypeScript','PptxGenJS','Node.js','Zod','ESLint'],
+    desc:'Wordのメモ書きやCopilot生成JSONから、役員報告レベルのPowerPointを完全自動生成するCLIツール。toyota・denso・defaultの企業テーマに対応し、keyMessageフィールドで全スライドに統一メッセージを入れられる。',
+    feats:['10種スライドタイプ対応','toyota / denso / default テーマ','keyMessage フィールド（全スライド）','Zodによる型安全なJSON検証','1コマンドでPPTX生成','サンプル出力3種付属'],
+    status:'稼働中', statusType:'done'
+  },
+  {
+    id:'golfup', num:'04', ic:'⛳',
+    name:'GolfUp', tagline:'AIコーチングでゴルフ上達',
+    cat:'AI × Sports', year:'2026',
+    url:'https://github.com/maedashinichi/golf_app',
+    tags:['Next.js 16','Claude AI','Supabase','YouTube API','Recharts','TypeScript','PWA'],
+    desc:'スコア管理・練習ログ・AIコーチング・YouTube動画レコメンドを一体化したゴルフ上達PWA。ラウンドごとの18ホールスコアをビジュアルに記録し、Rechartsでスコア推移を可視化。AIが習熟度と悩みに合わせて毎回の練習メニューを自動生成し、スイング課題にはアドバイス・ドリル・チェックポイントを提供。',
+    feats:['18ホール入力（スコア/OB/バンカー/パット）','スコア推移グラフ（Recharts）','技術レベル管理（1〜5軸）','AIパーソナル練習メニュー生成','スイング分析・AIアドバイス','YouTube動画パーソナライズレコメンド','Supabase Auth + RLS','モバイルファースト BottomNav'],
+    status:'開発中', statusType:'wip'
+  },
+  {
+    id:'factory', num:'03', ic:'🏭',
+    name:'Factory Portal', tagline:'中小工場向け社内 Web ポータル',
+    cat:'B2B / 工場DX', year:'2026',
+    url:'https://github.com/maedashinichi/factory-portal', /* ← GitHubのURLに変更 */
+    tags:['FastAPI','HTMX','SQLite','Python','Jinja2'],
+    desc:'約24名の中小工場向け、社内LAN限定Webポータル。フォルダ更新通知（Excel/PDF/Word）・習熟度管理・作業進捗管理の3モジュールを統合。Saint Laurentをインスパイアした白黒の上品なUIデザイン。',
+    feats:['フォルダ更新通知（Windows常駐型）','習熟度管理（管理者専用）','作業進捗管理（サンプルデータ）','Saint Laurent インスパイア UI','CSRF防御・セッション管理','日次バックアップ・復旧テスト'],
+    status:'開発中 MVP', statusType:'mvp'
+  },
+  {
+    id:'english-app', num:'05', ic:'🗣️',
+    name:'SLA English Trainer', tagline:'SLA理論ベースの英語スピーキング練習アプリ',
+    cat:'EdTech × AI', year:'2026',
+    url:'https://github.com/maedashinichi/English_app',
+    tags:['Next.js 15','Claude AI','Supabase','TypeScript','Web Speech API','Tailwind'],
+    desc:'第二言語習得（SLA）理論に基づき「気づき→修正→再生産」を1セッション内に凝縮した英語スピーキング・リスニング練習アプリ。AIがClaude APIで添削・チャンク抽出・評価を行い、ブラウザのWeb Speech APIで音声入力にも対応。Phase 2ではCEFRタグ付け・複数ラウンド・意味的類似度評価・モード別プロンプト最適化を実装。',
+    feats:['AI添削 + Diffハイライト表示','チャンク抽出 + CEFRレベルタグ（A1〜C2）','Web Speech API 音声入力','複数ラウンド（最大3回）+ チャンク蓄積','Reproduce 意味的類似度採点','Opinion / Meeting / Story モード別プロンプト','Listening ← Transcript / YouTube連動','Mini Test + 弱点タグ DB保存'],
+    status:'Beta', statusType:'wip'
+  }
+]
+
+const stack = [
+  {ic:'⚡',n:'Next.js 15',r:'フロントエンド'},
+  {ic:'🤖',n:'Claude AI',r:'Vision・生成'},
+  {ic:'🐍',n:'FastAPI',r:'バックエンド API'},
+  {ic:'🗄️',n:'Supabase',r:'DB・Auth・RLS'},
+  {ic:'💳',n:'Stripe',r:'サブスク課金'},
+  {ic:'📐',n:'TypeScript',r:'型安全実装'},
+  {ic:'✨',n:'HTMX',r:'動的UI'},
+  {ic:'🔧',n:'SQLite',r:'軽量DB'}
+]
+
+/* ── Render ────────────────────────────────── */
+function renderProjects(){
+  const list = document.getElementById('proj-list')
+  // Clear existing rows (keep header)
+  list.querySelectorAll('.proj-row').forEach(r=>r.remove())
+  projects.forEach(p=>{
+    const row = document.createElement('a')
+    row.className = 'proj-row'
+    row.dataset.id = p.id
+    row.href = p.url || '#'
+    row.target = '_blank'
+    row.rel = 'noopener noreferrer'
+    row.innerHTML = `
+      <span class="proj-ic">${p.ic}</span>
+      <div class="proj-info">
+        <div class="proj-name">${p.name}</div>
+        <div class="proj-sub">
+          ${p.tagline}
+          <span class="proj-tag">${p.cat}</span>
+        </div>
+      </div>
+      <div class="proj-meta">
+        <span class="proj-status ${p.statusType}">${p.status}</span>
+        <span class="proj-year">${p.year} ↗</span>
+      </div>
+    `
+    list.appendChild(row)
+  })
+}
+
+function renderStack(){
+  document.getElementById('stack-list').innerHTML = stack.map(s=>`
+    <div class="stack-row">
+      <span class="stack-ic">${s.ic}</span>
+      <span class="stack-name">${s.n}</span>
+      <span class="stack-role">${s.r}</span>
+    </div>
+  `).join('')
+}
+
+/* ── GSAP hero ────────────────────────────── */
+function initHero(){
+  const els = ['#hn','#hnj','#hr1','#hd','#hc']
+  if(typeof gsap === 'undefined'){
+    els.forEach(s=>{ const e=document.querySelector(s); if(e){e.style.opacity=1;e.style.transform='none'} })
+    return
+  }
+  const tl = gsap.timeline({delay:.1})
+  tl.to('#hn',  {opacity:1,y:0,duration:.6,ease:'power3.out'})
+    .to('#hnj', {opacity:1,duration:.4,ease:'power2.out'},'-=.3')
+    .to('#hr1', {opacity:1,y:0,duration:.4,ease:'power2.out'},'-=.2')
+    .to('#hd',  {opacity:1,y:0,duration:.4,ease:'power2.out'},'-=.25')
+    .to('#hc > *',{opacity:1,duration:.4,stagger:.08,ease:'power2.out'},'-=.2')
+}
+
+/* ── Sidebar ──────────────────────────────── */
+function initSidebar(){
+  const sb = document.getElementById('sb')
+  const overlay = document.getElementById('sb-overlay')
+
+  // Mobile menu open
+  document.getElementById('menu-btn').addEventListener('click',()=>{
+    sb.classList.add('open')
+    overlay.classList.add('on')
+    document.body.style.overflow = 'hidden'
+  })
+  // Close
+  function closeSb(){
+    sb.classList.remove('open')
+    overlay.classList.remove('on')
+    document.body.style.overflow = ''
+  }
+  document.getElementById('sb-close').addEventListener('click', closeSb)
+  overlay.addEventListener('click', closeSb)
+
+  // Nav links close sidebar on mobile
+  sb.querySelectorAll('a[href^="#"], .sb-item[data-proj]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(window.innerWidth <= 768) closeSb()
+    })
+  })
+
+  // Project shortcuts in sidebar
+  sb.querySelectorAll('[data-proj]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.getElementById('works')?.scrollIntoView({behavior:'smooth'})
+      setTimeout(()=>openModal(btn.dataset.proj), 400)
+    })
+  })
+
+  // Active section tracking
+  const sections = ['hero','works','about','contact']
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        sb.querySelectorAll('.sb-item[data-section]').forEach(el=>el.classList.remove('active'))
+        const active = sb.querySelector(`.sb-item[data-section="${e.target.id}"]`)
+        if(active) active.classList.add('active')
+      }
+    })
+  },{rootMargin:'-30% 0px -60% 0px'})
+  sections.forEach(id=>{ const el=document.getElementById(id); if(el) obs.observe(el) })
+}
+
+/* ── Theme ────────────────────────────────── */
+function initTheme(){
+  const btn=document.getElementById('theme-btn')
+  const sun=document.getElementById('ic-sun'), moon=document.getElementById('ic-moon')
+  function set(t){
+    document.documentElement.dataset.theme=t
+    sun.style.display = t==='dark'?'block':'none'
+    moon.style.display = t==='dark'?'none':'block'
+    try{localStorage.setItem('pf-theme',t)}catch{}
+  }
+  let saved; try{saved=localStorage.getItem('pf-theme')}catch{}
+  const prefersDark = matchMedia('(prefers-color-scheme:dark)').matches
+  set(saved||(prefersDark?'dark':'light'))
+  btn.addEventListener('click',()=>set(document.documentElement.dataset.theme==='dark'?'light':'dark'))
+}
+
+/* ── Reveal ───────────────────────────────── */
+function initReveal(){
+  const obs = new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target) } })
+  },{threshold:.1,rootMargin:'0px 0px -24px 0px'})
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el))
+}
+
+/* ── Modal ────────────────────────────────── */
+function openModal(id){
+  const p = projects.find(x=>x.id===id); if(!p) return
+  const statusColors = {done:'#22C55E', wip:'#F59E0B', mvp:'var(--accent)'}
+  document.getElementById('m-content').innerHTML = `
+    <div class="m-badge">${p.num} · ${p.cat}</div>
+    <h2 class="m-title">${p.name}</h2>
+    <p class="m-tagline">${p.tagline}</p>
+    <div class="m-tags">${p.tags.map(t=>`<span class="m-tag">${t}</span>`).join('')}</div>
+    <p class="m-desc">${p.desc}</p>
+    <span class="m-feat-label">主な機能</span>
+    <div class="m-feats">${p.feats.map(f=>`<div class="m-feat">${f}</div>`).join('')}</div>
+    <div class="m-status-row">
+      <span class="m-status-dot" style="background:${statusColors[p.statusType]||'var(--fg3)'}"></span>
+      <span>ステータス：<strong style="color:var(--fg)">${p.status}</strong></span>
+    </div>
+  `
+  document.getElementById('modal').hidden = false
+  document.body.style.overflow = 'hidden'
+}
+function closeModal(){
+  const modal = document.getElementById('modal')
+  const panel = modal.querySelector('.mpanel')
+  panel.style.transform = 'translateY(100%)'
+  setTimeout(()=>{ modal.hidden=true; panel.style.transform=''; document.body.style.overflow='' }, 320)
+}
+document.getElementById('modal-bg').addEventListener('click', closeModal)
+document.getElementById('m-close').addEventListener('click', closeModal)
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal() })
+
+/* ── Init ─────────────────────────────────── */
+renderProjects()
+renderStack()
+initHero()
+initSidebar()
+initTheme()
+initReveal()
+</script>
