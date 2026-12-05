@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import type { Metadata } from "next";
 import type { FashionAnalysis } from "@/types/fashion";
 
@@ -61,10 +62,10 @@ export default async function SharePage({ params }: Props) {
     <main className="min-h-dvh" style={{ background: "var(--background)" }}>
       <header className="sticky top-0 z-40 flex items-center px-4 py-3"
         style={{ background: "rgba(10,10,10,0.9)", backdropFilter: "blur(12px)", borderBottom: "1px solid var(--card-border)" }}>
-        <a href="/" className="font-black tracking-widest text-lg"
+        <Link href="/" className="font-black tracking-widest text-lg"
           style={{ background: "linear-gradient(135deg,#e879f9,#7c3aed)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
           STYLSCORE
-        </a>
+        </Link>
       </header>
 
       <div className="max-w-lg mx-auto px-4 py-8 flex flex-col gap-5">
@@ -107,11 +108,11 @@ export default async function SharePage({ params }: Props) {
           ))}
         </div>
 
-        <a href="/"
+        <Link href="/"
           className="block w-full py-4 rounded-xl font-bold text-center text-white"
           style={{ background: "linear-gradient(135deg,#e879f9,#7c3aed)" }}>
           自分のコーデも採点する →
-        </a>
+        </Link>
       </div>
     </main>
   );
