@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest, NextResponse } from 'next/server'
-import { handleAnthropicError } from '@/lib/ai-error'
+import { handleAnthropicError, parseAIJson } from '@/lib/ai-error'
 import { getScenarioChunksPrompt, getModeChunksHint } from '@/lib/ai/scenario-prompts'
 import type { ScenarioType, SpeakingMode } from '@/lib/types'
 
@@ -63,7 +63,7 @@ Respond in this exact JSON format:
     }
 
     try {
-      return NextResponse.json(JSON.parse(content.text))
+      return NextResponse.json(parseAIJson(content.text))
     } catch {
       return NextResponse.json(
         { error: 'AIの応答を解析できませんでした。再試行してください。', code: 'PARSE', retryable: true },
